@@ -1,0 +1,36 @@
+{
+  "users": [
+    {
+      "id": 3,
+      "username": "0054598",
+      "password": "4598",
+      "role": "Admin"
+    },
+    {
+      "id": 5,
+      "username": "0060131",
+      "password": "60131",
+      "role": "Staff"
+    }
+  ],
+  "trips": [
+    {
+      "id": 1,
+      "route_from": "الدار البيضاء",
+      "route_to": "مراكش",
+      "trip_date": "2026-04-05",
+      "trip_time": "17:00",
+      "bus_number": "5409",
+      "passengers": 23,
+      "bottles_distributed": 22
+    }
+  ],
+  "receipts": [
+    {
+      "id": 1,
+      "date_received": "2026-04-04",
+      "voucher_number": "45985192",
+      "quantity_received": 750
+    }
+  ]
+}

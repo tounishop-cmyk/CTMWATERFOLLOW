@@ -1,0 +1,36 @@
+{
+  "name": "premium-aquaflow",
+  "version": "1.0.0",
+  "description": "Premium AquaFlow - Trip Inventory Manager",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder build --win",
+    "postinstall": "electron-builder install-app-deps"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "electron": "^41.1.1",
+    "electron-builder": "^26.8.1"
+  },
+  "build": {
+    "appId": "com.ctm.aquaflow",
+    "productName": "Premium AquaFlow",
+    "copyright": "Copyright © 2026 CTM",
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "asarUnpack": "**/*.node"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "AquaFlow Manager"
+    }
+  }
+}

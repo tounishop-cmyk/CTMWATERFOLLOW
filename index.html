@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium AquaFlow</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="lang-en">
+    <!-- Language Toggle (Moved to Sidebar) -->
+
+    <!-- Login Screen -->
+    <div id="login-screen" class="screen active">
+        <div class="login-card">
+            <div class="login-header">
+                <img src="Logo_ctm_VF.svg" alt="CTM Logo" style="width: 150px; margin-bottom: 15px;">
+                <h2 style="margin-top: 0;">AquaFlow</h2>
+                <div id="login-lang-toggle" onclick="document.getElementById('lang-toggle').click();" style="cursor:pointer; color:var(--primary); font-weight:600; font-size:13px; margin-top:5px; text-decoration:underline;">
+                    <span>عربي/English</span>
+                </div>
+            </div>
+            <form id="login-form">
+                <div class="form-group">
+                    <label data-i18n="username">Username</label>
+                    <input type="text" id="login-user" required>
+                </div>
+                <div class="form-group">
+                    <label data-i18n="password">Password</label>
+                    <input type="password" id="login-pass" required>
+                </div>
+                <p id="login-error" style="color: red; font-size: 13px; display: none; margin-bottom: 10px;" data-i18n="login_error">Invalid credentials</p>
+                <button type="submit" class="btn btn-primary" style="width: 100%" data-i18n="login">Login</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main App Screen -->
+    <div id="app-screen" class="screen">
+        <div class="app-container">
+            <!-- Sidebar Navigation -->
+            <nav class="sidebar">
+                <div class="sidebar-header" style="justify-content: center; flex-direction: column; gap: 10px; padding: 30px 20px;">
+                    <img src="Logo_ctm_VF.svg" alt="CTM Logo" style="width: 120px;">
+                    <h2 style="font-size: 18px; margin:0;">AquaFlow</h2>
+                </div>
+                <ul class="nav-links">
+                    <li class="active" data-target="dashboard"><i class="fa-solid fa-chart-pie"></i> <span data-i18n="nav_dashboard">Dashboard</span></li>
+                    <li data-target="distribution"><i class="fa-solid fa-truck"></i> <span data-i18n="nav_distribution">Trip Distribution</span></li>
+                    <li data-target="receiving"><i class="fa-solid fa-boxes-stacked"></i> <span data-i18n="nav_receiving">Stock Receiving</span></li>
+                    <li data-target="reports"><i class="fa-solid fa-file-invoice"></i> <span data-i18n="nav_reports">Reports</span></li>
+                    <li data-target="users" id="nav-users-item" style="display:none;"><i class="fa-solid fa-users"></i> <span data-i18n="nav_users">Manage Users</span></li>
+                    <li id="lang-toggle" style="margin-top:auto;"><i class="fa-solid fa-globe"></i> <span>عربي</span></li>
+                    <li id="logout-btn"><i class="fa-solid fa-sign-out-alt"></i> <span data-i18n="nav_logout">Logout</span></li>
+                </ul>
+            </nav>
+
+            <!-- Main Content Area -->
+            <main class="main-content">
+                <!-- Views -->
+
+                <!-- Dashboard View -->
+                <section id="dashboard" class="view-section active">
+                    <div class="stats-grid">
+                        <div class="stat-card primary">
+                            <div class="stat-icon"><i class="fa-solid fa-box-open"></i></div>
+                            <div class="stat-details">
+                                <h3 data-i18n="stat_remaining">Remaining Stock</h3>
+                                <p id="stat-remaining">0</p>
+                            </div>
+                        </div>
+                        <div class="stat-card success">
+                            <div class="stat-icon"><i class="fa-solid fa-boxes-packing"></i></div>
+                            <div class="stat-details">
+                                <h3 data-i18n="stat_received">Total Received</h3>
+                                <p id="stat-received">0</p>
+                            </div>
+                        </div>
+                        <div class="stat-card warning">
+                            <div class="stat-icon"><i class="fa-solid fa-truck-fast"></i></div>
+                            <div class="stat-details">
+                                <h3 data-i18n="stat_distributed">Total Distributed</h3>
+                                <p id="stat-distributed">0</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tables-grid">
+                        <div class="table-card">
+                            <h3 data-i18n="recent_trips">Recent Trips</h3>
+                            <div class="table-responsive">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th data-i18n="col_date">Date</th>
+                                            <th data-i18n="col_time">Time</th>
+                                            <th data-i18n="col_route">Route</th>
+                                            <th data-i18n="col_bus">Bus #</th>
+                                            <th data-i18n="col_pax">Pax</th>
+                                            <th data-i18n="col_bottles">Bottles</th>
+                                            <th data-i18n="action" class="admin-col" style="display:none;">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="dashboard-trips-body">
+                                        <!-- Populated by JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Distribution View -->
+                <section id="distribution" class="view-section">
+                    <div class="form-card">
+                        <h2><i class="fa-solid fa-plus-circle"></i> <span data-i18n="dist_title">Log Trip Distribution</span></h2>
+                        <form id="trip-form" class="data-form">
+                            <div class="form-group-row">
+                                <div class="form-group">
+                                    <label><span data-i18n="route_from">Route From</span> <span class="required">*</span></label>
+                                    <select id="route-from" class="city-select" required></select>
+                                </div>
+                                <div class="form-group">
+                                    <label><span data-i18n="route_to">Route To</span> <span class="required">*</span></label>
+                                    <select id="route-to" class="city-select" required></select>
+                                </div>
+                            </div>
+                            <div class="form-group-row">
+                                <div class="form-group">
+                                    <label><span data-i18n="trip_date">Trip Date</span> <span class="required">*</span></label>
+                                    <input type="date" id="trip-date" required>
+                                </div>
+                                <div class="form-group">
+                                    <label><span data-i18n="trip_time">Trip Time</span> <span class="required">*</span></label>
+                                    <input type="time" id="trip-time" required>
+                                </div>
+                            </div>
+                            <div class="form-group-row">
+                                <div class="form-group">
+                                    <label><span data-i18n="bus_number">Bus Number</span> <span class="required">*</span></label>
+                                    <input type="text" id="bus-number" required>
+                                </div>
+                                <div class="form-group">
+                                    <label><span data-i18n="passengers">Passengers</span> <span class="required">*</span></label>
+                                    <input type="number" id="passengers" required min="0">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label><span data-i18n="bottles_dist">Bottles Distributed</span> <span class="required">*</span></label>
+                                <input type="number" id="bottles-distributed" required min="0">
+                            </div>
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary" data-i18n="save_trip">Save Trip Record</button>
+                            </div>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- Receiving View -->
+                <section id="receiving" class="view-section">
+                    <div class="form-card">
+                        <h2><i class="fa-solid fa-plus-circle"></i> <span data-i18n="recv_title">Log Incoming Stock</span></h2>
+                        <form id="receipt-form" class="data-form">
+                            <div class="form-group-row">
+                                <div class="form-group">
+                                    <label><span data-i18n="date_received">Date of Receipt</span> <span class="required">*</span></label>
+                                    <input type="date" id="date-received" required>
+                                </div>
+                                <div class="form-group">
+                                    <label><span data-i18n="voucher">Voucher/Receipt Number</span> <span class="required">*</span></label>
+                                    <input type="text" id="voucher-number" required>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label><span data-i18n="quantity_recv">Quantity Received</span> <span class="required">*</span></label>
+                                <input type="number" id="quantity-received" required min="1">
+                            </div>
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-success" data-i18n="save_receipt">Save Receiving Record</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="table-card" style="margin-top: 24px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 12px;">
+                            <h3 data-i18n="recent_receipts" style="margin-bottom: 0; border-bottom: none; padding-bottom: 0;">Recent Receipts</h3>
+                            <button class="btn btn-primary" onclick="printReceipts()" style="padding: 8px 16px; font-size: 14px;">
+                                <i class="fa-solid fa-print"></i> <span data-i18n="print_report">Print</span>
+                            </button>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th data-i18n="col_date">Date</th>
+                                        <th data-i18n="voucher">Voucher #</th>
+                                        <th data-i18n="quantity_recv">Qty Received</th>
+                                        <th data-i18n="action" class="admin-col-receipt" style="display:none;">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="receiving-table-body">
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Users View -->
+                <section id="users" class="view-section">
+                    <div class="form-card" style="margin-bottom: 20px;">
+                        <h2><i class="fa-solid fa-user-plus"></i> <span data-i18n="add_user">Add User</span></h2>
+                        <form id="user-form" class="data-form">
+                            <div class="form-group-row">
+                                <div class="form-group">
+                                    <label data-i18n="username">Username</label>
+                                    <input type="text" id="new-username" required>
+                                </div>
+                                <div class="form-group">
+                                    <label data-i18n="password">Password</label>
+                                    <input type="password" id="new-password" required>
+                                </div>
+                                <div class="form-group">
+                                    <label data-i18n="role">Role</label>
+                                    <select id="new-role">
+                                        <option value="Admin">Admin</option>
+                                        <option value="Staff">Staff</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary" data-i18n="save_user">Save User</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="table-card">
+                        <h3 data-i18n="users_list">System Users</h3>
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th data-i18n="username">Username</th>
+                                        <th data-i18n="role">Role</th>
+                                        <th data-i18n="action">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="users-body">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Reports View -->
+                <section id="reports" class="view-section">
+                    <div class="form-card no-print">
+                        <h2><i class="fa-solid fa-print"></i> <span data-i18n="monthly_report">Monthly Report</span></h2>
+                        <div class="form-group-row">
+                            <div class="form-group">
+                                <label><span data-i18n="select_month">Select Month</span> <span class="required">*</span></label>
+                                <input type="month" id="report-month" required>
+                            </div>
+                            <div class="form-group" style="justify-content: flex-end; flex-direction: row; align-items: flex-end;">
+                                <button class="btn btn-primary" id="generate-report-btn" data-i18n="generate">Generate</button>
+                                <button class="btn btn-success" id="print-report-btn" style="margin-left:10px; display:none;" onclick="window.print()"><i class="fa-solid fa-print" style="margin-right:5px"></i> <span data-i18n="print_report">Print</span></button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast">
+        <i class="fa-solid fa-circle-check toast-icon"></i>
+        <span id="toast-message">Record saved successfully!</span>
+    </div>
+
+    <!-- PRINT CONTAINERS (Moved to root to ensure visibility) -->
+    <div id="print-area" class="print-container" style="background:white; padding:20px;">
+        <div style="text-align:center; margin-bottom:20px; border-bottom:2px solid #cbd5e1; padding-bottom:10px;">
+           <img src="Logo_ctm_VF.svg" alt="CTM Logo" style="width: 100px; margin-bottom: 10px;">
+           <h2 data-i18n="app_title" style="color:var(--primary); margin-bottom:5px;">Premium AquaFlow</h2>
+           <h3 id="report-title-display"></h3>
+        </div>
+        <h4 data-i18n="report_summary" style="margin-bottom:15px; border-bottom:1px solid #ccc; padding-bottom:5px;">Summary</h4>
+        <div style="margin-bottom:20px; display:flex; gap:20px;">
+            <div style="flex:1; border:1px solid #ccc; padding:15px; border-radius:8px;">
+                <h3 style="font-size:16px; margin:0;"><span data-i18n="stat_received">Received</span>: <b id="report-tot-received" style="font-size:20px; color:black">0</b></h3>
+            </div>
+            <div style="flex:1; border:1px solid #ccc; padding:15px; border-radius:8px;">
+                <h3 style="font-size:16px; margin:0;"><span data-i18n="stat_distributed">Distributed</span>: <b id="report-tot-distributed" style="font-size:20px; color:black">0</b></h3>
+            </div>
+        </div>
+        <h4 data-i18n="recent_trips" style="margin-bottom:15px; border-bottom:1px solid #ccc; padding-bottom:5px;">Trips</h4>
+        <table class="data-table" style="width:100%; border:1px solid #ccc; border-collapse:collapse;">
+            <thead>
+                <tr style="background:#f1f5f9">
+                    <th data-i18n="col_date" style="padding:10px; border:1px solid #ccc; font-weight:bold;">Date</th>
+                    <th data-i18n="col_route" style="padding:10px; border:1px solid #ccc; font-weight:bold;">Route</th>
+                    <th data-i18n="col_bus" style="padding:10px; border:1px solid #ccc; font-weight:bold;">Bus #</th>
+                    <th data-i18n="col_bottles" style="padding:10px; border:1px solid #ccc; font-weight:bold;">Bottles</th>
+                </tr>
+            </thead>
+            <tbody id="report-trips-body"></tbody>
+        </table>
+    </div>
+
+    <div id="print-receipts-area" class="print-container" style="background:white; padding:20px;">
+        <div style="text-align:center; margin-bottom:20px; border-bottom:2px solid #cbd5e1; padding-bottom:10px;">
+            <img src="Logo_ctm_VF.svg" alt="CTM Logo" style="width: 100px; margin-bottom: 10px;">
+            <h2 data-i18n="app_title" style="color:var(--primary); margin-bottom:5px;">Premium AquaFlow</h2>
+            <h3 data-i18n="recent_receipts">Recent Receipts</h3>
+        </div>
+        <table class="data-table" style="width:100%; border:1px solid #ccc; border-collapse:collapse;">
+            <thead>
+                <tr style="background:#f1f5f9">
+                    <th data-i18n="col_date" style="padding:10px; border:1px solid #ccc; font-weight:bold;">Date</th>
+                    <th data-i18n="voucher" style="padding:10px; border:1px solid #ccc; font-weight:bold;">Voucher #</th>
+                    <th data-i18n="quantity_recv" style="padding:10px; border:1px solid #ccc; font-weight:bold;">Qty Received</th>
+                </tr>
+            </thead>
+            <tbody id="print-receipts-body"></tbody>
+        </table>
+    </div>
+
+    <script src="renderer.js"></script>
+</body>
+</html>
